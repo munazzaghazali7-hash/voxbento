@@ -11,7 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from portal.models import Base, OAuthAuditLog, WebhookDelivery, WebhookSubscription
-from portal.routers.webhooks import validate_ssrf
+from portal.routers.webhooks import router, validate_ssrf
 from portal.webhooks.worker import process_delivery, sign_payload
 
 # ---------------------------------------------------------------------------
@@ -320,3 +320,8 @@ async def test_atomic_queue_claim(db):
     ids1 = {d.id for d in claimed1}
     ids2 = {d.id for d in claimed2}
     assert ids1.isdisjoint(ids2)
+
+
+def test_debug_dump_route_is_not_exposed():
+    """Regression: the unauthenticated /api/v1/webhooks/debug/dump route must not exist."""
+    assert "/api/v1/webhooks/debug/dump" not in {route.path for route in router.routes}
